@@ -1,47 +1,55 @@
 using UnityEngine;
+using UnityEngine.InputSystem; // Wajib ditambahin buat input system baru
 
 public class PlayerInteract : MonoBehaviour
 {
     [Header("Interaction Settings")]
-    public float interactRange = 3f; // Jarak maksimal buat ngambil barang
-    public Camera playerCamera;      // Kamera dari First Person Controller
-    public GameManager gameManager;  // Referensi ke GameManager
+    public float interactRange = 5f; // Gw gedein ke 5f biar di HP lebih gampang sentuhnya
+    public Camera playerCamera;      
+    public GameManager gameManager;  
+
+    // FUNGSI BARU KHUSUS ANDROID:
+    // Fungsi ini bakal dipanggil pas jempol lu ngetap tombol "AMBIL" di layar HP
+    public void AmbilBarangViaHP()
+    {
+        RaycastHit hit;
+        
+        if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out hit, interactRange))
+        {
+            if (hit.collider.CompareTag("Collectible"))
+            {
+                Destroy(hit.collider.gameObject);
+                gameManager.ItemCollected();
+                gameManager.interactText.gameObject.SetActive(false);
+            }
+        }
+    }
 
     void Update()
     {
         RaycastHit hit;
         
-        // Nembakin raycast dari posisi kamera ke arah depan
         if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out hit, interactRange))
         {
-            // Kalau raycast nabrak objek dengan tag "Collectible"
             if (hit.collider.CompareTag("Collectible"))
             {
-                // Munculin teks "Tekan E"
+                // Teks bantuan diganti biar relevan buat PC dan HP
+                gameManager.interactText.text = "Tap AMBIL / Tekan E";
                 gameManager.interactText.gameObject.SetActive(true);
 
-                // Kalau user tekan E
-                if (Input.GetKeyDown(KeyCode.E))
+                // Input khusus PC (Keyboard E) pake sistem baru biar gak error merah
+                if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                 {
-                    // Hancurkan (ambil) objek dari scene
-                    Destroy(hit.collider.gameObject);
-                    
-                    // Lapor ke GameManager kalau barang berhasil diambil
-                    gameManager.ItemCollected();
-                    
-                    // Hilangkan teks "Tekan E"
-                    gameManager.interactText.gameObject.SetActive(false);
+                    AmbilBarangViaHP(); // Manggil fungsi yang sama
                 }
             }
             else
             {
-                // Kalau nabrak objek lain (tembok, meja), sembunyikan teks
                 gameManager.interactText.gameObject.SetActive(false);
             }
         }
         else
         {
-            // Kalau gak nabrak apa-apa, sembunyikan teks
             gameManager.interactText.gameObject.SetActive(false);
         }
     }

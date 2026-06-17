@@ -1,47 +1,50 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.InputSystem; 
 
 public class PlayerInteractLvl2 : MonoBehaviour
 {
-    public float interactRange = 3f;
+    [Header("Interaction Settings")]
+    public float interactRange = 5f;
     public Camera playerCamera;
     public Level2Manager levelManager;
+
+    // Fungsi khusus yang dicolok ke Tombol "AKSI" di layar HP
+    public void ActionViaHP()
+    {
+        RaycastHit hit;
+        if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out hit, interactRange))
+        {
+            // Kalau laser nembak objek ber-tag Cat (Kucing)
+            if (hit.collider.CompareTag("Cat"))
+            {
+                CatBehavior cat = hit.collider.GetComponent<CatBehavior>();
+                if (cat != null)
+                {
+                    cat.UsirKucing(); // Perintahkan kucing buat lari
+                    levelManager.CatShooed(); // Lapor ke manager kalau kucing berkurang
+                    levelManager.interactText.gameObject.SetActive(false); // Matikan teks
+                }
+            }
+        }
+    }
 
     void Update()
     {
         RaycastHit hit;
         
+        // Nembakin laser dari pandangan player
         if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out hit, interactRange))
         {
-            // SKENARIO 1: Kalau yang ditatap itu Kucing yang mau diusir
+            // Cek apakah objek yang ditatap punya tag "Cat"
             if (hit.collider.CompareTag("Cat"))
             {
-                levelManager.interactText.text = "Tekan E untuk mengusir kucing";
+                levelManager.interactText.text = "Tap AKSI / Tekan E (Usir Kucing)";
                 levelManager.interactText.gameObject.SetActive(true);
 
+                // Kontrol buat di PC Desktop (Tombol E)
                 if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                 {
-                    // Panggil fungsi lari dari kucing yang lagi ditatap
-                    CatBehavior cat = hit.collider.GetComponent<CatBehavior>();
-                    if (cat != null)
-                    {
-                        cat.UsirKucing();
-                        levelManager.CatShooed(); // Lapor ke Manager
-                    }
-                    levelManager.interactText.gameObject.SetActive(false);
-                }
-            }
-            // SKENARIO 2: Kalau yang ditatap itu Ikan atau Kucing yang udah jadi barang
-            else if (hit.collider.CompareTag("Collectible"))
-            {
-                levelManager.interactText.text = "Tekan E untuk mengambil";
-                levelManager.interactText.gameObject.SetActive(true);
-
-                if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
-                {
-                    Destroy(hit.collider.gameObject);
-                    levelManager.ItemCollected(); // Lapor ke Manager
-                    levelManager.interactText.gameObject.SetActive(false);
+                    ActionViaHP(); // Jalankan fungsi usir
                 }
             }
             else
