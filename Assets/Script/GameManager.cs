@@ -33,7 +33,7 @@ public class GameManager : MonoBehaviour
 
     void UpdateClueUI()
     {
-        clueText.text = "Clue: Cari barang-barang penting! \nTerkumpul: " + itemsCollected + " / " + totalItemsToCollect;
+        clueText.text = "Clue: Cari ikan dan buah pisang yang terembunyi ! \nTerkumpul: " + itemsCollected + " / " + totalItemsToCollect;
     }
 
     void LoadNextLevel()
