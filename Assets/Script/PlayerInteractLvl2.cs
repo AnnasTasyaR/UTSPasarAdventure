@@ -38,7 +38,7 @@ public class PlayerInteractLvl2 : MonoBehaviour
             // Cek apakah objek yang ditatap punya tag "Cat"
             if (hit.collider.CompareTag("Cat"))
             {
-                levelManager.interactText.text = "Tap AKSI / Tekan E (Usir Kucing)";
+                levelManager.interactText.text = "Ayo Usir";
                 levelManager.interactText.gameObject.SetActive(true);
 
                 // Kontrol buat di PC Desktop (Tombol E)

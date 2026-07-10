@@ -34,7 +34,7 @@ public class PlayerInteract : MonoBehaviour
             if (hit.collider.CompareTag("Collectible"))
             {
                 // Teks bantuan diganti biar relevan buat PC dan HP
-                gameManager.interactText.text = "Tap AMBIL / Tekan E";
+                gameManager.interactText.text = "AYO AMBIL";
                 gameManager.interactText.gameObject.SetActive(true);
 
                 // Input khusus PC (Keyboard E) pake sistem baru biar gak error merah
